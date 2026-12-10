@@ -142,3 +142,102 @@ const QA = [
     "Se realizan pausas activas al menos cada 50 minutos.",
     "El puesto de teletrabajo cumple las mismas condiciones del puesto en oficina."]}
 ];
+
+/* ===================== ACTIVIDAD 7 + 8: DATOS NUEVOS ===================== */
+
+/* ----- CARGOS ----- r = clasificaciones GTC 45 asociadas (propuesta, ajústalas si quieres) */
+const CARGOS = [
+  {i:"🧭", n:"Gerente general", f:"Se encarga de dirigir la empresa y tomar decisiones.", r:["Psicosocial","Biomecánico"]},
+  {i:"💻", n:"Desarrolladores de software", f:"Crean, programan y mantienen aplicaciones y sistemas.", r:["Biomecánico","Físico","Psicosocial"]},
+  {i:"🔍", n:"Analistas de sistemas", f:"Analizan las necesidades de los clientes y buscan soluciones tecnológicas.", r:["Psicosocial","Biomecánico","Físico"]},
+  {i:"🎨", n:"Diseñadores UI/UX", f:"Diseñan la apariencia y la facilidad de uso de las aplicaciones.", r:["Físico","Biomecánico"]},
+  {i:"🛠️", n:"Técnicos de soporte", f:"Ayudan a solucionar problemas con computadores, programas y equipos.", r:["Condiciones de seguridad","Biomecánico","Psicosocial"]},
+  {i:"✅", n:"Analista de calidad (QA)", f:"Revisa que los programas funcionen correctamente y no tengan errores.", r:["Físico","Psicosocial"]},
+  {i:"🗄️", n:"Administrador de bases de datos", f:"Organiza y protege la información almacenada.", r:["Condiciones de seguridad","Físico","Psicosocial"]}
+];
+
+/* ----- RESPONSABLE SST: llena lo que quieras; lo vacío queda como espacio reservado ----- */
+const SST_RESP = {
+  nombre: "",                 // ej. "Nombre Apellido"
+  foto: "",                   // ej. "images/responsable-sst.jpg"
+  funcion: "Se encarga de apoyar la identificación de riesgos y las medidas de prevención para los trabajadores.",
+  bloques: [
+    {t:"Responsabilidades en el SG-SST", ph:"Aquí irán las responsabilidades del cargo.", html:""},
+    {t:"Plan anual de trabajo", ph:"Aquí irá el plan anual de SST.", html:""},
+    {t:"Canal de reporte de peligros", ph:"Aquí irán los medios de contacto y reporte.", html:""},
+    {t:"Capacitaciones e inspecciones", ph:"Aquí irá el cronograma de capacitaciones e inspecciones.", html:""}
+  ]
+};
+
+/* ----- PLANOS: agrega archivos en planos/ y regístralos aquí -----
+   {cat:"Planta general", titulo:"Plano de planta", src:"planos/planta.jpg", nota:"Escala 1:50"} */
+const PLANO_CATS = ["Planta general","Rutas de evacuación","Instalación eléctrica","Otros"];
+const PLANOS = [];
+
+/* ----- VIDEO DEL CASO -----
+   Opción A (recomendada si pesa mucho): youtube:"ID_DEL_VIDEO" (video no listado)
+   Opción B: src:"video/caso.mp4" (máx. 100 MB en GitHub) */
+const VIDEO = {
+  titulo: "Caso de estudio SST",
+  descripcion: "",
+  youtube: "",
+  src: "",
+  poster: "",
+  analisis: {                  // pon HTML en cada pestaña cuando lo tengas
+    "Descripción del caso": "",
+    "Peligros identificados": "",
+    "Análisis de causas": "",
+    "Medidas correctivas": "",
+    "Lecciones aprendidas": ""
+  }
+};
+
+/* ----- RENDERS 3D (Actividad 8): guarda las imágenes en renders/ como render-01.jpg ... ----- */
+const RENDERS = [
+  ["Planta general","Vista cenital de toda la oficina TI"],
+  ["Vista isométrica","Volumetría general del sitio de trabajo"],
+  ["Detalle del puesto ergonómico","Silla, monitor, periféricos y cableado"],
+  ["Pasillos y rutas de evacuación","Rutas demarcadas y señalizadas"],
+  ["Salida de emergencia despejada","Puerta de evacuación con señalética"],
+  ["Extintores CO2 / Solkaflam","Equipos para riesgo eléctrico"],
+  ["Botiquín de primeros auxilios","Ubicación y señalización"],
+  ["Punto ecológico","Canecas de separación en la fuente"],
+  ["Zona de acopio RAEE","Residuos electrónicos"],
+  ["Punto de encuentro externo","Zona segura exterior señalizada"],
+  ["Sala de servidores (extra)","Cableado, señales de riesgo eléctrico"],
+  ["Vista interior general (extra)","Ambiente de trabajo completo"]
+].map((r,i)=>{const n=String(i+1).padStart(2,"0");return {id:n,t:r[0],d:r[1],src:`renders/render-${n}.jpg`};});
+
+/* ----- ELEMENTOS OBLIGATORIOS ACTIVIDAD 8 ----- */
+const ELEMS = [
+  ["Salidas de emergencia despejadas","Renders 04 y 05"],
+  ["Rutas de evacuación demarcadas","Renders 01, 04"],
+  ["Extintores CO2 / Solkaflam (riesgo eléctrico)","Render 06"],
+  ["Botiquín de primeros auxilios","Render 07"],
+  ["Puesto de trabajo ergonómico ideal","Render 03"],
+  ["Punto ecológico","Render 08"],
+  ["Zona de acopio de residuos electrónicos (RAEE)","Render 09"],
+  ["Puntos de encuentro externos","Render 10"],
+  ["Señalética normalizada NTC 1461","Todos los renders"]
+];
+
+/* ----- SEÑALÉTICA NTC 1461 ----- */
+const SENALES = [
+  {col:"#16a34a", n:"Verde — condición segura", u:"Salidas de emergencia, rutas de evacuación, primeros auxilios, punto de encuentro."},
+  {col:"#dc2626", n:"Rojo — prohibición y contra incendio", u:"Extintores, prohibiciones (no fumar, no obstruir)."},
+  {col:"#2563eb", n:"Azul — obligación", u:"Uso de EPP y acciones obligatorias."},
+  {col:"#f59e0b", n:"Amarillo — advertencia", u:"Riesgo eléctrico, piso resbaloso, precaución."}
+];
+
+/* ----- NORMATIVA (según tus Actividades 2 y 3) ----- */
+const NORMAS = [
+  {n:"Ley 100 de 1993", t:"Sistema de Seguridad Social Integral", r:"Crea el sistema con cuatro componentes: pensiones, salud, riesgos laborales y servicios sociales complementarios.", a:"Todos los trabajadores de SoftTech, presenciales o en casa, deben tener protección en salud, pensión y riesgos laborales."},
+  {n:"Ley 1438 de 2011", t:"Reforma del sistema de salud", r:"Complementa el sistema de salud y busca la cobertura universal; opera con régimen contributivo y subsidiado.", a:"Los empleados con contrato cotizan al régimen contributivo."},
+  {n:"Resolución 2013 de 1986", t:"COPASST", r:"Regula la organización y el funcionamiento del Comité Paritario: conformación, elecciones y reuniones (mínimo una al mes, en horario laboral).", a:"Con ~25 trabajadores: 1 representante del empleador y 1 de los trabajadores, cada uno con suplente."},
+  {n:"Decreto 1477 de 2014", t:"Tabla de enfermedades laborales", r:"Establece la tabla de enfermedades laborales; una enfermedad fuera de la tabla puede reconocerse si se demuestra la relación causal.", a:"Los problemas musculoesqueléticos por posturas y movimientos repetitivos son frecuentes en desarrollo de software."},
+  {n:"Ley 1010 de 2006", t:"Acoso laboral", r:"Define seis modalidades: maltrato, persecución, discriminación, entorpecimiento, inequidad y desprotección laboral.", a:"Cargas excesivas y plazos imposibles para forzar una renuncia serían persecución laboral."},
+  {n:"Resolución 3461 de 2025", t:"Comité de Convivencia Laboral", r:"Lineamientos para la conformación y el funcionamiento del comité; deroga las Resoluciones 652 y 1356 de 2012.", a:"SoftTech debe contar con canales y comité para prevenir y atender el acoso laboral."},
+  {n:"Resolución 1401 de 2007", t:"Investigación de incidentes y accidentes", r:"Fija las obligaciones y requisitos mínimos para investigar incidentes y accidentes de trabajo, identificar causas y definir medidas correctivas.", a:"Una caída por un cable suelto debe investigarse y corregirse para que no se repita."},
+  {n:"Ley 1562 de 2012", t:"Sistema General de Riesgos Laborales", r:"Define accidente de trabajo y enfermedad laboral, la afiliación obligatoria y las prestaciones asistenciales y económicas.", a:"También cubre el teletrabajo cuando se demuestra relación con las funciones laborales."},
+  {n:"Resolución 0312 de 2019", t:"Estándares mínimos del SG-SST", r:"Establece los estándares mínimos según el número de trabajadores y la clase de riesgo.", a:"SoftTech pertenece al grupo de 11 a 50 trabajadores (riesgo I, II o III: artículos 9 y 10); la clase definitiva depende de su actividad económica."}
+];
