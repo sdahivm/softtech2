@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOFTTECH | Workplace Safety</title>
+  <meta name="description" content="Herramienta digital SST para desarrolladores: matriz de peligros GTC 45, pausas activas, temporizador de fatiga, galería y glosario." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#inicio" class="brand"><span class="logo">ST</span> SOFTTECH <small>Workplace Safety</small></a>
+      <nav class="links" id="links">
+        <a href="#matriz">Matriz</a>
+        <a href="#pausas">Pausas</a>
+        <a href="#fatiga">Fatiga</a>
+        <a href="#galeria">Galería</a>
+        <a href="#glosario">Glosario</a>
+        <a href="#puesto">Puesto ideal</a>
+        <a href="#qa">QA</a>
+      </nav>
+      <button class="icon-btn" id="themeBtn" aria-label="Cambiar tema">🌓</button>
+      <button class="icon-btn menu" id="menuBtn" aria-label="Menú">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="inicio" class="hero">
+      <div class="wrap hero-in">
+        <div>
+          <span class="pill">SG-SST · Resolución 0312 de 2019 · GTC 45</span>
+          <h1>Trabaja seguro. <span class="grad">Programa mejor.</span></h1>
+          <p class="lead">Plataforma interactiva de Seguridad y Salud en el Trabajo para el equipo de desarrollo de SoftTech Solutions: identifica peligros, previene la fatiga y cuida tu cuerpo durante cada sprint.</p>
+          <div class="cta">
+            <a class="btn primary" href="#matriz">Ver matriz de peligros</a>
+            <a class="btn" href="#fatiga">Activar recordatorios</a>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
+
+    <!-- MATRIZ -->
+    <section id="matriz" class="sec">
+      <div class="wrap">
+        <h2>Matriz de peligros interactiva</h2>
+        <p class="sub">Valoración según GTC 45: NP = ND × NE · NR = NP × NC. Filtra por nivel de riesgo, área o clasificación.</p>
+        <div class="filters">
+          <input id="fSearch" type="search" placeholder="Buscar peligro o control…" />
+          <select id="fNivel"></select>
+          <select id="fArea"></select>
+          <select id="fClase"></select>
+          <button class="btn" id="fReset">Limpiar</button>
+        </div>
+        <div class="count" id="mCount"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Peligro</th><th>Clasificación</th><th>Área</th><th>ND</th><th>NE</th><th>NC</th><th>NR</th><th>Nivel</th><th>Medida de control</th></tr>
+            </thead>
+            <tbody id="mBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSAS -->
+    <section id="pausas" class="sec alt">
+      <div class="wrap">
+        <h2>Pausas activas guiadas</h2>
+        <p class="sub">Elige una rutina y síguela paso a paso. Cada una dura menos de 3 minutos.</p>
+        <div class="tabs" id="rTabs"></div>
+        <div class="player card">
+          <div class="p-left">
+            <div class="ring"><span id="pTime">--</span></div>
+            <div class="bar"><i id="pBar"></i></div>
+          </div>
+          <div class="p-right">
+            <h3 id="pTitle">Selecciona una rutina</h3>
+            <p id="pText" class="muted">Pulsa “Iniciar” para comenzar.</p>
+            <ol id="pList" class="steps"></ol>
+            <div class="cta">
+              <button class="btn primary" id="pStart">▶ Iniciar</button>
+              <button class="btn" id="pStop">■ Detener</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FATIGA -->
+    <section id="fatiga" class="sec">
+      <div class="wrap">
+        <h2>Temporizador de fatiga</h2>
+        <p class="sub">Regla 20-20-20: cada 20 minutos, mira algo a 6 metros durante 20 segundos. Y cada 50 minutos, una pausa activa.</p>
+        <div class="grid-2">
+          <div class="card timer">
+            <h3>👁️ Descanso visual</h3>
+            <div class="big" id="eyeTime">20:00</div>
+            <div class="bar"><i id="eyeBar"></i></div>
+          </div>
+          <div class="card timer">
+            <h3>🤸 Pausa activa</h3>
+            <div class="big" id="brkTime">50:00</div>
+            <div class="bar"><i id="brkBar"></i></div>
+          </div>
+        </div>
+        <div class="cta center">
+          <button class="btn primary" id="tStart">▶ Iniciar jornada</button>
+          <button class="btn" id="tStop">■ Pausar</button>
+          <label class="check"><input type="checkbox" id="tDemo" /> Modo demo (tiempos acelerados)</label>
+          <label class="check"><input type="checkbox" id="tSound" checked /> Sonido</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERÍA -->
+    <section id="galeria" class="sec alt">
+      <div class="wrap">
+        <h2>Galería de peligros: antes y después</h2>
+        <p class="sub">20 situaciones reales del entorno de desarrollo. Abre cada tarjeta y desliza para comparar.</p>
+        <div class="filters">
+          <select id="gClase"></select>
+          <input id="gSearch" type="search" placeholder="Buscar en la galería…" />
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </section>
+
+    <!-- GLOSARIO -->
+    <section id="glosario" class="sec">
+      <div class="wrap">
+        <h2>Glosario SST</h2>
+        <p class="sub">30 términos clave. Escribe para filtrar en vivo.</p>
+        <input id="gloSearch" class="big-search" type="search" placeholder="Buscar término o definición… (ej. riesgo, pausa, COPASST)" />
+        <div class="count" id="gloCount"></div>
+        <div class="glossary" id="glossary"></div>
+      </div>
+    </section>
+
+    <!-- PUESTO IDEAL -->
+    <section id="puesto" class="sec alt">
+      <div class="wrap">
+        <h2>Puesto de trabajo ideal para desarrolladores</h2>
+        <p class="sub">Propuesta de diseño ergonómico para SoftTech Solutions (oficina y teletrabajo).</p>
+        <div class="grid-3" id="ideal"></div>
+      </div>
+    </section>
+
+    <!-- QA -->
+    <section id="qa" class="sec">
+      <div class="wrap">
+        <h2>Lista de chequeo QA</h2>
+        <p class="sub">Ergonomía cognitiva, fatiga visual y condiciones seguras durante el ciclo de desarrollo. Tu avance se guarda en este navegador.</p>
+        <div class="card qa-sum">
+          <div><b id="qaPct">0%</b><span id="qaState" class="muted">Sin iniciar</span></div>
+          <div class="bar"><i id="qaBar"></i></div>
+          <div class="cta"><button class="btn" id="qaReset">Reiniciar</button><button class="btn" id="qaPrint">Imprimir / PDF</button></div>
+        </div>
+        <div id="qaList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">© 2026 SoftTech Solutions · Prototipo académico SENA · Aprendiz: Zurisadai Holguin Morales</div>
+  </footer>
+
+  <!-- Modal galería -->
+  <dialog id="modal">
+    <button class="close" id="mClose" aria-label="Cerrar">✕</button>
+    <h3 id="mTitle"></h3>
+    <div class="ba" id="ba">
+      <img id="imgAfter" alt="Después" />
+      <img id="imgBefore" alt="Antes" />
+      <span class="tag l">ANTES</span><span class="tag r">DESPUÉS</span>
+    </div>
+    <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Comparar antes y después" />
+    <p id="mDesc" class="muted"></p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
