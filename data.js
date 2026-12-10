@@ -1,243 +1,413 @@
-/* ===== MATRIZ GTC 45 =====
-   ND: 10 muy alto, 6 alto, 2 medio, 1 bajo
-   NE: 4 continua, 3 frecuente, 2 ocasional, 1 esporádica
-   NC: 100 mortal, 60 muy grave, 25 grave, 10 leve */
-const HAZARDS = [
-  {p:"Postura prolongada sentado con silla sin ajuste", c:"Biomecánico", a:"Desarrollo", nd:6, ne:4, nc:25, ctrl:"Silla ajustable, monitor a la altura de los ojos, pausas activas cada 50 min."},
-  {p:"Movimientos repetitivos de teclado y mouse", c:"Biomecánico", a:"Desarrollo", nd:6, ne:3, nc:25, ctrl:"Teclado y mouse ergonómicos, apoya-muñecas, rutina de manos."},
-  {p:"Puesto de teletrabajo improvisado (portátil en mesa baja)", c:"Biomecánico", a:"Teletrabajo", nd:6, ne:3, nc:25, ctrl:"Soporte para portátil, teclado externo y guía de puesto en casa."},
-  {p:"Fatiga visual por uso continuo de pantallas", c:"Físico", a:"Desarrollo", nd:6, ne:4, nc:10, ctrl:"Regla 20-20-20, brillo adecuado, pausas visuales y control optométrico."},
-  {p:"Iluminación inadecuada y reflejos en pantalla", c:"Físico", a:"Diseño", nd:2, ne:4, nc:10, ctrl:"Luz de 300–500 lux, pantalla perpendicular a la ventana, filtros anti-reflejo."},
-  {p:"Ruido de servidores y equipos de climatización", c:"Físico", a:"Sala de servidores", nd:6, ne:3, nc:10, ctrl:"Aislamiento acústico, limitar permanencia y medición de ruido."},
-  {p:"Temperaturas altas o bajas en la sala de servidores", c:"Físico", a:"Sala de servidores", nd:2, ne:3, nc:25, ctrl:"Climatización controlada, tiempos máximos de permanencia e hidratación."},
-  {p:"Estrés por plazos de entrega y sobrecarga de trabajo", c:"Psicosocial", a:"Desarrollo", nd:6, ne:4, nc:10, ctrl:"Planeación realista de sprints, distribución de cargas y comité de convivencia."},
-  {p:"Sobrecarga de alertas y carga mental en soporte", c:"Psicosocial", a:"Soporte técnico", nd:6, ne:3, nc:10, ctrl:"Priorizar alertas, turnos rotativos y pausas cognitivas."},
-  {p:"Cables sueltos en zonas de circulación", c:"Condiciones de seguridad", a:"Sala de servidores", nd:6, ne:3, nc:25, ctrl:"Organizadores y canaletas, inspecciones mensuales, pasillos despejados."},
-  {p:"Sobrecarga de tomas y multitomas", c:"Condiciones de seguridad", a:"Desarrollo", nd:2, ne:3, nc:60, ctrl:"Instalación eléctrica certificada, multitomas con protección, revisión periódica."},
-  {p:"Contacto eléctrico en mantenimiento de servidores", c:"Condiciones de seguridad", a:"Sala de servidores", nd:2, ne:2, nc:100, ctrl:"Personal autorizado, bloqueo y etiquetado, señalización de riesgo eléctrico."},
-  {p:"Caídas al mismo nivel por cajas o equipos en el pasillo", c:"Condiciones de seguridad", a:"Soporte técnico", nd:2, ne:3, nc:10, ctrl:"Orden y aseo, zonas de almacenamiento definidas."},
-  {p:"Virus y bacterias en teclados, mouse y escritorios compartidos", c:"Biológico", a:"Todas las áreas", nd:2, ne:4, nc:10, ctrl:"Desinfección periódica, kits de limpieza y hábitos de higiene."},
-  {p:"Productos de limpieza y polvo en servidores", c:"Químico", a:"Sala de servidores", nd:2, ne:2, nc:10, ctrl:"Fichas de seguridad, ventilación y limpieza por personal capacitado."},
-  {p:"Sismo, incendio o tormenta eléctrica", c:"Fenómenos naturales", a:"Todas las áreas", nd:2, ne:1, nc:100, ctrl:"Plan de emergencias, brigada, simulacros, rutas de evacuación y extintores."},
-  {p:"Polvo acumulado en equipos de oficina", c:"Químico", a:"Administrativo", nd:2, ne:1, nc:10, ctrl:"Limpieza programada y mantenimiento preventivo."}
-];
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+document.documentElement.classList.add("js");
 
-/* ===== PAUSAS ACTIVAS ===== [texto, segundos] */
-const ROUTINES = {
-  "Manos y muñecas": [
-    ["Abre y cierra los puños suavemente", 20],
-    ["Gira las muñecas hacia un lado", 20],
-    ["Gira las muñecas hacia el otro lado", 20],
-    ["Estira los dedos de una mano con ayuda de la otra", 25],
-    ["Repite el estiramiento con la otra mano", 25]
-  ],
-  "Tronco y espalda": [
-    ["De pie, entrelaza las manos y estira los brazos hacia arriba", 25],
-    ["Inclina el tronco suavemente a la derecha", 20],
-    ["Inclina el tronco suavemente a la izquierda", 20],
-    ["Gira el tronco con los brazos relajados", 25],
-    ["Lleva los hombros hacia atrás y respira profundo", 30]
-  ],
-  "Vista y cuello": [
-    ["Mira un objeto lejano (≈6 m) sin parpadear de forma forzada", 20],
-    ["Parpadea de forma lenta y repetida", 15],
-    ["Mueve los ojos arriba y abajo sin mover la cabeza", 15],
-    ["Mueve los ojos a derecha e izquierda", 15],
-    ["Inclina el cuello suavemente a cada lado", 30]
-  ]
+/* ---------- Utilidades ---------- */
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const fill = (sel, label, arr) => $(sel).innerHTML = `<option value="">${label}</option>` + arr.map(v => `<option>${v}</option>`).join("");
+const slotBox = (t, txt) => `<div class="slot"><span>＋</span><b>${t}</b><small>${txt}</small></div>`;
+let toastT;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 7000);
+}
+function beep() {
+  if (!$("#tSound")?.checked) return;
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination); o.frequency.value = 660; g.gain.value = .08;
+    o.start(); o.stop(c.currentTime + .25);
+  } catch (e) {}
+}
 
-/* ===== GALERÍA (20) =====
-   Imágenes: images/peligro-01-antes.jpg y images/peligro-01-despues.jpg ... */
-const GALLERY = [
-  ["Cables sueltos en el pasillo","Condiciones de seguridad","Cables cruzando la zona de paso.","Cables recogidos en canaleta."],
-  ["Multitoma sobrecargada","Condiciones de seguridad","Varios equipos en una sola multitoma.","Conexiones distribuidas y protegidas."],
-  ["Salida de emergencia bloqueada","Condiciones de seguridad","Cajas frente a la ruta de evacuación.","Ruta despejada y señalizada."],
-  ["Silla sin ajuste","Biomecánico","Silla fija con respaldo inadecuado.","Silla ajustable con soporte lumbar."],
-  ["Monitor demasiado bajo","Biomecánico","Pantalla por debajo de la línea de visión.","Monitor con borde superior a la altura de los ojos."],
-  ["Portátil sin soporte","Biomecánico","Portátil sobre la mesa, cuello flexionado.","Soporte, teclado y mouse externos."],
-  ["Muñecas dobladas al teclear","Biomecánico","Muñecas en extensión sobre el borde.","Muñecas neutras con apoya-muñecas."],
-  ["Pies sin apoyo","Biomecánico","Pies colgando o cruzados.","Pies apoyados en reposapiés."],
-  ["Reflejos en la pantalla","Físico","Ventana detrás del monitor.","Pantalla perpendicular y persiana."],
-  ["Iluminación insuficiente","Físico","Puesto con poca luz.","Luminaria con 300–500 lux."],
-  ["Ruido en sala de servidores","Físico","Permanencia prolongada junto a equipos ruidosos.","Aislamiento y tiempos de permanencia."],
-  ["Sala de servidores muy caliente","Físico","Ventilación deficiente.","Climatización controlada y monitoreo."],
-  ["Sin pausas visuales","Físico","Horas seguidas frente a la pantalla.","Alertas 20-20-20 activas."],
-  ["Escritorio desordenado","Condiciones de seguridad","Objetos y residuos en el puesto.","Puesto organizado y limpio."],
-  ["Teclado y mouse sucios","Biológico","Superficies compartidas sin desinfectar.","Rutina de desinfección y kits."],
-  ["Productos químicos sin rotular","Químico","Envases sin etiqueta junto a los equipos.","Envases rotulados y ficha de seguridad."],
-  ["Extintor obstruido","Fenómenos naturales","Extintor tapado por cajas.","Extintor visible, señalizado y vigente."],
-  ["Teletrabajo en el sofá","Biomecánico","Trabajo sin superficie ni respaldo adecuados.","Espacio dedicado con mesa y silla."],
-  ["Carga mental por alertas","Psicosocial","Demasiadas notificaciones simultáneas.","Alertas priorizadas y silenciadas."],
-  ["Equipo sin señalización eléctrica","Condiciones de seguridad","Tablero eléctrico sin señales.","Señalización de riesgo eléctrico visible."]
-].map((g,i)=>{const n=String(i+1).padStart(2,"0");
-  return {id:n,t:g[0],c:g[1],antes:g[2],despues:g[3],
-    imgA:`images/peligro-${n}-antes.jpg`,imgD:`images/peligro-${n}-despues.jpg`};});
-
-/* ===== GLOSARIO (30) ===== */
-const GLOSSARY = [
-  ["Peligro","Fuente, situación o acto con capacidad de causar daño. Ej.: un cable atravesado en el paso."],
-  ["Riesgo","Combinación de la probabilidad de un evento peligroso y la gravedad de sus consecuencias."],
-  ["Accidente de trabajo","Suceso repentino por causa o con ocasión del trabajo que produce lesión, alteración, invalidez o muerte."],
-  ["Enfermedad laboral","Enfermedad contraída por la exposición a factores de riesgo propios del trabajo."],
-  ["Incidente de trabajo","Suceso que pudo causar un accidente pero no produjo lesión ni daño. Ej.: un tropiezo sin caída."],
-  ["Acto inseguro","Acción de una persona que se aparta de la forma segura de hacer una tarea."],
-  ["Condición insegura","Estado del lugar, equipo o instalación que puede causar un accidente."],
-  ["Identificación de peligros","Proceso de reconocer qué puede causar daño, dónde y a quién."],
-  ["Evaluación y valoración de riesgos","Estimación del nivel de riesgo según probabilidad y consecuencias para decidir controles."],
-  ["Matriz de peligros (IPER)","Herramienta que registra peligros, expuestos, valoración del riesgo y medidas de intervención."],
-  ["Seguridad y Salud en el Trabajo (SST)","Disciplina que previene lesiones y enfermedades laborales y promueve condiciones seguras."],
-  ["SG-SST","Proceso continuo para planear, aplicar, evaluar y mejorar acciones de prevención y protección."],
-  ["COPASST","Comité Paritario de Seguridad y Salud en el Trabajo: apoya la promoción y vigilancia de la SST."],
-  ["Comité de Convivencia Laboral","Instancia que previene y atiende situaciones de acoso laboral."],
-  ["Riesgo biomecánico","Posibilidad de daño por posturas, movimientos repetitivos, esfuerzos o cargas."],
-  ["Ergonomía","Disciplina que adapta el trabajo, los equipos y el entorno a las personas."],
-  ["Ergonomía cognitiva","Estudia atención, memoria y toma de decisiones en relación con el diseño del trabajo."],
-  ["Pausa activa","Descanso breve con movimientos suaves que reduce la fatiga durante la jornada."],
-  ["Riesgo psicosocial","Condiciones de la organización y las relaciones laborales que afectan la salud mental y física."],
-  ["Estrés laboral","Respuesta física y mental cuando las exigencias del trabajo superan los recursos de la persona."],
-  ["Síndrome visual informático","Molestias visuales por uso prolongado de pantallas: cansancio, sequedad, visión borrosa."],
-  ["Síndrome del túnel carpiano","Compresión del nervio mediano en la muñeca; produce hormigueo, dolor o debilidad en la mano."],
-  ["Riesgo eléctrico","Posibilidad de lesión por contacto con energía eléctrica o fallas en instalaciones."],
-  ["Riesgo locativo","Posibilidad de accidente por condiciones físicas de pisos, escaleras, pasillos o distribución."],
-  ["Elementos de Protección Personal (EPP)","Equipos que usa el trabajador cuando los controles anteriores no son suficientes."],
-  ["Jerarquía de controles","Orden de intervención: eliminación, sustitución, ingeniería, administrativos y EPP."],
-  ["Plan de emergencias","Procedimientos, recursos y responsabilidades para prevenir y responder ante emergencias."],
-  ["Señalización de seguridad","Señales que advierten peligros, prohibiciones, obligaciones, rutas o equipos de emergencia."],
-  ["Inspección de seguridad","Revisión planificada de lugares y equipos para detectar y corregir peligros."],
-  ["Teletrabajo seguro","Trabajo a distancia con condiciones ergonómicas, tecnológicas y preventivas adecuadas."]
-];
-
-/* ===== PUESTO IDEAL ===== */
-const IDEAL = [
-  {i:"🪑",t:"Ergonomía postural",l:["Silla ajustable con soporte lumbar y apoyabrazos","Rodillas y codos a ~90°–110°","Pies apoyados en el piso o reposapiés","Mesa a altura de codos, espacio libre para las piernas"]},
-  {i:"🖥️",t:"Monitor y vista",l:["Borde superior a la altura de los ojos o ligeramente por debajo","Distancia aproximada de 50–70 cm","Pantalla perpendicular a las ventanas","Brillo y contraste ajustados; modo oscuro por la tarde"]},
-  {i:"💡",t:"Iluminación",l:["Luz general de 300–500 lux","Luz natural lateral, nunca frente ni detrás del monitor","Lámpara auxiliar con luz neutra","Filtros o persianas contra reflejos"]},
-  {i:"⌨️",t:"Periféricos",l:["Teclado y mouse a la altura de los codos","Muñecas en posición neutra, con apoya-muñecas si se requiere","Mouse vertical o trackball si hay molestias","Portátil siempre con soporte y teclado externo"]},
-  {i:"🔌",t:"Gestión de cables",l:["Canaletas y organizadores en el piso y bajo el escritorio","Multitomas con protección, sin sobrecarga","Cables etiquetados y fuera de zonas de paso","Rutas de evacuación y extintores despejados"]},
-  {i:"🧠",t:"Entorno cognitivo",l:["Notificaciones priorizadas y modo concentración","Bloques de trabajo profundo sin interrupciones","Ruido controlado (audífonos o zonas silenciosas)","Pausas activas y descanso visual programados"]}
-];
-
-/* ===== LISTA QA ===== */
-const QA = [
-  {g:"🧠 Ergonomía cognitiva y carga mental",i:[
-    "Las tareas del sprint tienen alcance y plazos realistas.",
-    "Las notificaciones y alertas están priorizadas (sin saturación).",
-    "Existen bloques de trabajo sin interrupciones.",
-    "Se distribuye la carga entre el equipo y se evitan horas extra continuas.",
-    "Hay un canal para reportar estrés o acoso laboral (Comité de Convivencia).",
-    "La interfaz y las herramientas de soporte son claras y reducen el esfuerzo mental."]},
-  {g:"👁️ Fatiga visual",i:[
-    "Se aplica la regla 20-20-20 con alertas activas.",
-    "El brillo y el contraste de la pantalla están ajustados al ambiente.",
-    "No hay reflejos ni deslumbramientos en la pantalla.",
-    "La distancia al monitor es de 50–70 cm y el borde superior está a la altura de los ojos.",
-    "Se realizan controles visuales periódicos."]},
-  {g:"🪑 Puesto de trabajo y condiciones seguras",i:[
-    "La silla es ajustable y se usa con la espalda apoyada.",
-    "Teclado y mouse permiten mantener las muñecas en posición neutra.",
-    "Los cables están organizados y no obstruyen zonas de paso.",
-    "Las multitomas no están sobrecargadas y las instalaciones eléctricas están en buen estado.",
-    "Las rutas de evacuación y los extintores están despejados y señalizados.",
-    "Se realizan pausas activas al menos cada 50 minutos.",
-    "El puesto de teletrabajo cumple las mismas condiciones del puesto en oficina."]}
-];
-
-/* ===================== ACTIVIDAD 7 + 8: DATOS NUEVOS ===================== */
-
-/* ----- CARGOS ----- r = clasificaciones GTC 45 asociadas (propuesta, ajústalas si quieres) */
-const CARGOS = [
-  {i:"🧭", n:"Gerente general", f:"Se encarga de dirigir la empresa y tomar decisiones.", r:["Psicosocial","Biomecánico"]},
-  {i:"💻", n:"Desarrolladores de software", f:"Crean, programan y mantienen aplicaciones y sistemas.", r:["Biomecánico","Físico","Psicosocial"]},
-  {i:"🔍", n:"Analistas de sistemas", f:"Analizan las necesidades de los clientes y buscan soluciones tecnológicas.", r:["Psicosocial","Biomecánico","Físico"]},
-  {i:"🎨", n:"Diseñadores UI/UX", f:"Diseñan la apariencia y la facilidad de uso de las aplicaciones.", r:["Físico","Biomecánico"]},
-  {i:"🛠️", n:"Técnicos de soporte", f:"Ayudan a solucionar problemas con computadores, programas y equipos.", r:["Condiciones de seguridad","Biomecánico","Psicosocial"]},
-  {i:"✅", n:"Analista de calidad (QA)", f:"Revisa que los programas funcionen correctamente y no tengan errores.", r:["Físico","Psicosocial"]},
-  {i:"🗄️", n:"Administrador de bases de datos", f:"Organiza y protege la información almacenada.", r:["Condiciones de seguridad","Físico","Psicosocial"]}
-];
-
-/* ----- RESPONSABLE SST: llena lo que quieras; lo vacío queda como espacio reservado ----- */
-const SST_RESP = {
-  nombre: "",                 // ej. "Nombre Apellido"
-  foto: "",                   // ej. "images/responsable-sst.jpg"
-  funcion: "Se encarga de apoyar la identificación de riesgos y las medidas de prevención para los trabajadores.",
-  bloques: [
-    {t:"Responsabilidades en el SG-SST", ph:"Aquí irán las responsabilidades del cargo.", html:""},
-    {t:"Plan anual de trabajo", ph:"Aquí irá el plan anual de SST.", html:""},
-    {t:"Canal de reporte de peligros", ph:"Aquí irán los medios de contacto y reporte.", html:""},
-    {t:"Capacitaciones e inspecciones", ph:"Aquí irá el cronograma de capacitaciones e inspecciones.", html:""}
-  ]
+/* ---------- Tema y menú ---------- */
+const root = document.documentElement;
+const savedTheme = localStorage.getItem("st-theme");
+root.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#themeBtn").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("st-theme", root.dataset.theme);
 };
+$("#menuBtn").onclick = () => $("#links").classList.toggle("open");
+$$("#links a").forEach(a => a.onclick = () => $("#links").classList.remove("open"));
 
-/* ----- PLANOS: agrega archivos en planos/ y regístralos aquí -----
-   {cat:"Planta general", titulo:"Plano de planta", src:"planos/planta.jpg", nota:"Escala 1:50"} */
-const PLANO_CATS = ["Planta general","Rutas de evacuación","Instalación eléctrica","Otros"];
-const PLANOS = [];
+/* ---------- MATRIZ GTC 45 ---------- */
+const level = nr => nr >= 600 ? ["I", "No aceptable"] :
+                    nr >= 150 ? ["II", "Corregir / control específico"] :
+                    nr >= 40  ? ["III", "Mejorable"] : ["IV", "Aceptable"];
+HAZARDS.forEach(h => { h.np = h.nd * h.ne; h.nr = h.np * h.nc; [h.lv, h.lvTxt] = level(h.nr); });
+HAZARDS.sort((a, b) => b.nr - a.nr);
 
-/* ----- VIDEO DEL CASO -----
-   Opción A (recomendada si pesa mucho): youtube:"ID_DEL_VIDEO" (video no listado)
-   Opción B: src:"video/caso.mp4" (máx. 100 MB en GitHub) */
-const VIDEO = {
-  titulo: "Caso de estudio SST",
-  descripcion: "",
-  youtube: "",
-  src: "",
-  poster: "",
-  analisis: {                  // pon HTML en cada pestaña cuando lo tengas
-    "Descripción del caso": "",
-    "Peligros identificados": "",
-    "Análisis de causas": "",
-    "Medidas correctivas": "",
-    "Lecciones aprendidas": ""
-  }
-};
+const uniq = k => [...new Set(HAZARDS.map(h => h[k]))].sort();
+$("#fNivel").innerHTML = `<option value="">Todos los niveles</option>` +
+  ["I", "II", "III", "IV"].map(l => `<option value="${l}">Nivel ${l}</option>`).join("");
+fill("#fArea", "Todas las áreas", uniq("a"));
+fill("#fClase", "Toda clasificación GTC 45", uniq("c"));
 
-/* ----- RENDERS 3D (Actividad 8): guarda las imágenes en renders/ como render-01.jpg ... ----- */
-const RENDERS = [
-  ["Planta general","Vista cenital de toda la oficina TI"],
-  ["Vista isométrica","Volumetría general del sitio de trabajo"],
-  ["Detalle del puesto ergonómico","Silla, monitor, periféricos y cableado"],
-  ["Pasillos y rutas de evacuación","Rutas demarcadas y señalizadas"],
-  ["Salida de emergencia despejada","Puerta de evacuación con señalética"],
-  ["Extintores CO2 / Solkaflam","Equipos para riesgo eléctrico"],
-  ["Botiquín de primeros auxilios","Ubicación y señalización"],
-  ["Punto ecológico","Canecas de separación en la fuente"],
-  ["Zona de acopio RAEE","Residuos electrónicos"],
-  ["Punto de encuentro externo","Zona segura exterior señalizada"],
-  ["Sala de servidores (extra)","Cableado, señales de riesgo eléctrico"],
-  ["Vista interior general (extra)","Ambiente de trabajo completo"]
-].map((r,i)=>{const n=String(i+1).padStart(2,"0");return {id:n,t:r[0],d:r[1],src:`renders/render-${n}.jpg`};});
+function renderMatrix() {
+  const q = $("#fSearch").value.toLowerCase(), n = $("#fNivel").value, a = $("#fArea").value, c = $("#fClase").value;
+  const rows = HAZARDS.filter(h =>
+    (!n || h.lv === n) && (!a || h.a === a) && (!c || h.c === c) &&
+    (!q || (h.p + h.ctrl).toLowerCase().includes(q)));
+  $("#mCount").textContent = `${rows.length} de ${HAZARDS.length} peligros`;
+  $("#mBody").innerHTML = rows.map((h, i) => `
+    <tr>
+      <td>${i + 1}</td><td><b>${h.p}</b></td><td>${h.c}</td><td>${h.a}</td>
+      <td>${h.nd}</td><td>${h.ne}</td><td>${h.nc}</td><td><b>${h.nr}</b></td>
+      <td><span class="badge lv-${h.lv}" title="${h.lvTxt}">Nivel ${h.lv}</span></td>
+      <td>${h.ctrl}</td>
+    </tr>`).join("") || `<tr><td colspan="10" class="muted">Sin resultados con esos filtros.</td></tr>`;
+}
+["#fSearch", "#fNivel", "#fArea", "#fClase"].forEach(s => $(s).addEventListener("input", renderMatrix));
+$("#fReset").onclick = () => { ["#fSearch", "#fNivel", "#fArea", "#fClase"].forEach(s => $(s).value = ""); renderMatrix(); };
+renderMatrix();
 
-/* ----- ELEMENTOS OBLIGATORIOS ACTIVIDAD 8 ----- */
-const ELEMS = [
-  ["Salidas de emergencia despejadas","Renders 04 y 05"],
-  ["Rutas de evacuación demarcadas","Renders 01, 04"],
-  ["Extintores CO2 / Solkaflam (riesgo eléctrico)","Render 06"],
-  ["Botiquín de primeros auxilios","Render 07"],
-  ["Puesto de trabajo ergonómico ideal","Render 03"],
-  ["Punto ecológico","Render 08"],
-  ["Zona de acopio de residuos electrónicos (RAEE)","Render 09"],
-  ["Puntos de encuentro externos","Render 10"],
-  ["Señalética normalizada NTC 1461","Todos los renders"]
-];
+/* ---------- Estadísticas del hero ---------- */
+$("#stats").innerHTML = [
+  [HAZARDS.length, "Peligros identificados"],
+  [HAZARDS.filter(h => h.lv === "I" || h.lv === "II").length, "Riesgos prioritarios (I y II)"],
+  [GALLERY.length, "Casos antes / después"],
+  [GLOSSARY.length, "Términos de glosario"]
+].map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
 
-/* ----- SEÑALÉTICA NTC 1461 ----- */
-const SENALES = [
-  {col:"#16a34a", n:"Verde — condición segura", u:"Salidas de emergencia, rutas de evacuación, primeros auxilios, punto de encuentro."},
-  {col:"#dc2626", n:"Rojo — prohibición y contra incendio", u:"Extintores, prohibiciones (no fumar, no obstruir)."},
-  {col:"#2563eb", n:"Azul — obligación", u:"Uso de EPP y acciones obligatorias."},
-  {col:"#f59e0b", n:"Amarillo — advertencia", u:"Riesgo eléctrico, piso resbaloso, precaución."}
-];
+/* ---------- Cargos ---------- */
+$("#cargos").innerHTML = CARGOS.map(c => `
+  <article class="cargo">
+    <div class="c-ico">${c.i}</div><h3>${c.n}</h3><p>${c.f}</p>
+    <div class="chips">${c.r.map(x => `<button class="chip" data-c="${x}" title="Ver en la matriz">${x}</button>`).join("")}</div>
+  </article>`).join("");
+$$(".chip").forEach(b => b.onclick = () => {
+  $("#fClase").value = b.dataset.c; $("#fClase").dispatchEvent(new Event("input"));
+  $("#matriz").scrollIntoView({ behavior: "smooth" });
+});
 
-/* ----- NORMATIVA (según tus Actividades 2 y 3) ----- */
-const NORMAS = [
-  {n:"Ley 100 de 1993", t:"Sistema de Seguridad Social Integral", r:"Crea el sistema con cuatro componentes: pensiones, salud, riesgos laborales y servicios sociales complementarios.", a:"Todos los trabajadores de SoftTech, presenciales o en casa, deben tener protección en salud, pensión y riesgos laborales."},
-  {n:"Ley 1438 de 2011", t:"Reforma del sistema de salud", r:"Complementa el sistema de salud y busca la cobertura universal; opera con régimen contributivo y subsidiado.", a:"Los empleados con contrato cotizan al régimen contributivo."},
-  {n:"Resolución 2013 de 1986", t:"COPASST", r:"Regula la organización y el funcionamiento del Comité Paritario: conformación, elecciones y reuniones (mínimo una al mes, en horario laboral).", a:"Con ~25 trabajadores: 1 representante del empleador y 1 de los trabajadores, cada uno con suplente."},
-  {n:"Decreto 1477 de 2014", t:"Tabla de enfermedades laborales", r:"Establece la tabla de enfermedades laborales; una enfermedad fuera de la tabla puede reconocerse si se demuestra la relación causal.", a:"Los problemas musculoesqueléticos por posturas y movimientos repetitivos son frecuentes en desarrollo de software."},
-  {n:"Ley 1010 de 2006", t:"Acoso laboral", r:"Define seis modalidades: maltrato, persecución, discriminación, entorpecimiento, inequidad y desprotección laboral.", a:"Cargas excesivas y plazos imposibles para forzar una renuncia serían persecución laboral."},
-  {n:"Resolución 3461 de 2025", t:"Comité de Convivencia Laboral", r:"Lineamientos para la conformación y el funcionamiento del comité; deroga las Resoluciones 652 y 1356 de 2012.", a:"SoftTech debe contar con canales y comité para prevenir y atender el acoso laboral."},
-  {n:"Resolución 1401 de 2007", t:"Investigación de incidentes y accidentes", r:"Fija las obligaciones y requisitos mínimos para investigar incidentes y accidentes de trabajo, identificar causas y definir medidas correctivas.", a:"Una caída por un cable suelto debe investigarse y corregirse para que no se repita."},
-  {n:"Ley 1562 de 2012", t:"Sistema General de Riesgos Laborales", r:"Define accidente de trabajo y enfermedad laboral, la afiliación obligatoria y las prestaciones asistenciales y económicas.", a:"También cubre el teletrabajo cuando se demuestra relación con las funciones laborales."},
-  {n:"Resolución 0312 de 2019", t:"Estándares mínimos del SG-SST", r:"Establece los estándares mínimos según el número de trabajadores y la clase de riesgo.", a:"SoftTech pertenece al grupo de 11 a 50 trabajadores (riesgo I, II o III: artículos 9 y 10); la clase definitiva depende de su actividad económica."}
-];
+/* ---------- Responsable SST ---------- */
+$("#sstResp").innerHTML = `
+  <div class="sst-id">
+    <div class="avatar">${SST_RESP.foto ? `<img src="${SST_RESP.foto}" alt="Responsable de SST" />` : "🛡️"}</div>
+    <h3>${esc(SST_RESP.nombre || "Nombre pendiente")}</h3>
+    <span class="role">Responsable de SST</span>
+  </div>
+  <div>
+    <p><b>Función:</b> <span class="muted">${esc(SST_RESP.funcion)}</span></p>
+    <div class="sst-blocks">
+      ${SST_RESP.bloques.map(b => b.html
+        ? `<div class="filled"><h4>${b.t}</h4>${b.html}</div>`
+        : slotBox(b.t, b.ph)).join("")}
+    </div>
+  </div>`;
+
+/* ---------- Gráficos de la matriz ---------- */
+(function charts() {
+  const cols = { I: "#dc2626", II: "#ea580c", III: "#f59e0b", IV: "#16a34a" };
+  const cnt = { I: 0, II: 0, III: 0, IV: 0 }; HAZARDS.forEach(h => cnt[h.lv]++);
+  let acc = 0; const total = HAZARDS.length;
+  const stops = Object.keys(cnt).map(k => { const s = acc / total * 100; acc += cnt[k]; return `${cols[k]} ${s}% ${acc / total * 100}%`; });
+  $("#donut").style.background = `conic-gradient(${stops.join(",")})`;
+  $("#donut").dataset.total = total;
+  $("#donutLeg").innerHTML = Object.keys(cnt).map(k =>
+    `<li><button data-n="${k}"><i style="background:${cols[k]}"></i>Nivel ${k}: <b>${cnt[k]}</b></button></li>`).join("");
+  $$("#donutLeg button").forEach(b => b.onclick = () => {
+    $("#fNivel").value = b.dataset.n; $("#fNivel").dispatchEvent(new Event("input"));
+  });
+  const byC = {}; HAZARDS.forEach(h => byC[h.c] = (byC[h.c] || 0) + 1);
+  const max = Math.max(...Object.values(byC));
+  $("#bars").innerHTML = Object.entries(byC).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="bar-row"><span>${k}</span><div class="track"><i style="width:${v / max * 100}%"></i></div><b>${v}</b></div>`).join("");
+})();
+
+/* ---------- PAUSAS ACTIVAS ---------- */
+let routine = Object.keys(ROUTINES)[0], pTimer = null;
+$("#rTabs").innerHTML = Object.keys(ROUTINES).map(k => `<button class="tab" data-k="${k}">${k}</button>`).join("");
+function selectRoutine(k) {
+  stopRoutine(); routine = k;
+  $$("#rTabs .tab").forEach(t => t.classList.toggle("on", t.dataset.k === k));
+  $("#pTitle").textContent = k;
+  $("#pText").textContent = "Pulsa “Iniciar” para comenzar.";
+  $("#pTime").textContent = "--"; $("#pBar").style.width = "0";
+  $("#pList").innerHTML = ROUTINES[k].map((s, i) => `<li data-i="${i}">${s[0]} <span class="muted">(${s[1]} s)</span></li>`).join("");
+}
+$$("#rTabs .tab").forEach(t => t.onclick = () => selectRoutine(t.dataset.k));
+function stopRoutine() { clearInterval(pTimer); pTimer = null; $(".ring").classList.remove("run"); }
+function startRoutine() {
+  stopRoutine();
+  const steps = ROUTINES[routine], total = steps.reduce((a, s) => a + s[1], 0);
+  let i = 0, left = steps[0][1], elapsed = 0;
+  const paint = () => {
+    $("#pText").textContent = steps[i][0]; $("#pTime").textContent = left;
+    $$("#pList li").forEach((li, j) => { li.className = j < i ? "done" : j === i ? "on" : ""; });
+    $("#pBar").style.width = (elapsed / total * 100) + "%";
+  };
+  $(".ring").classList.add("run"); paint();
+  pTimer = setInterval(() => {
+    left--; elapsed++;
+    if (left < 0) {
+      i++;
+      if (i >= steps.length) {
+        stopRoutine(); $("#pText").textContent = "¡Rutina completada! 🎉 Vuelve al trabajo con buena postura.";
+        $("#pTime").textContent = "✔"; $("#pBar").style.width = "100%"; $$("#pList li").forEach(li => li.className = "done"); return;
+      }
+      left = steps[i][1]; beep();
+    }
+    paint();
+  }, 1000);
+}
+$("#pStart").onclick = startRoutine;
+$("#pStop").onclick = () => { stopRoutine(); $("#pText").textContent = "Rutina detenida."; };
+selectRoutine(routine);
+
+/* ---------- TEMPORIZADOR DE FATIGA ---------- */
+let tInt = null, eyeLeft, brkLeft, eyeMax, brkMax;
+function setTimes() {
+  const d = $("#tDemo").checked;
+  eyeMax = d ? 20 : 20 * 60; brkMax = d ? 50 : 50 * 60;
+  eyeLeft = eyeMax; brkLeft = brkMax; paintTimers();
+}
+function paintTimers() {
+  $("#eyeTime").textContent = fmt(eyeLeft); $("#brkTime").textContent = fmt(brkLeft);
+  $("#eyeBar").style.width = ((eyeMax - eyeLeft) / eyeMax * 100) + "%";
+  $("#brkBar").style.width = ((brkMax - brkLeft) / brkMax * 100) + "%";
+}
+function tick() {
+  eyeLeft--; brkLeft--;
+  if (eyeLeft <= 0) { beep(); toast("👁️ Regla 20-20-20: mira algo a 6 metros durante 20 segundos."); eyeLeft = eyeMax; }
+  if (brkLeft <= 0) { beep(); toast("🤸 ¡Hora de tu pausa activa! Ve a la sección “Pausas activas”."); brkLeft = brkMax; }
+  paintTimers();
+}
+$("#tStart").onclick = () => { if (tInt) return; tInt = setInterval(tick, 1000); toast("Jornada iniciada. Te avisaremos para tus descansos."); };
+$("#tStop").onclick = () => { clearInterval(tInt); tInt = null; };
+$("#tDemo").onchange = () => { clearInterval(tInt); tInt = null; setTimes(); };
+setTimes();
+
+/* ---------- GALERÍA ANTES / DESPUÉS ---------- */
+const ph = (txt, col) => "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='100%' height='100%' fill='${col}'/><text x='50%' y='50%' fill='white' font-family='Arial' font-size='34' text-anchor='middle'>${txt}</text></svg>`);
+fill("#gClase", "Toda clasificación", [...new Set(GALLERY.map(g => g.c))].sort());
+function renderGallery() {
+  const c = $("#gClase").value, q = $("#gSearch").value.toLowerCase();
+  const list = GALLERY.filter(g => (!c || g.c === c) && (!q || (g.t + g.antes + g.despues).toLowerCase().includes(q)));
+  $("#gallery").innerHTML = list.map(g => `
+    <article class="g-item" data-id="${g.id}">
+      <img loading="lazy" src="${g.imgA}" alt="${esc(g.t)} (antes)" onerror="this.onerror=null;this.src='${ph("Foto " + g.id + " · Antes", "#64748b")}'" />
+      <div class="g-body"><small>${g.c}</small><h4>${g.id}. ${g.t}</h4></div>
+    </article>`).join("") || `<p class="muted">Sin resultados.</p>`;
+  $$("#gallery .g-item").forEach(el => el.onclick = () => openModal(GALLERY.find(g => g.id === el.dataset.id)));
+}
+function openModal(g) {
+  $("#mTitle").textContent = `${g.id}. ${g.t}`;
+  $("#mDesc").innerHTML = `<b>Antes:</b> ${g.antes}<br><b>Después:</b> ${g.despues}`;
+  const b = $("#imgBefore"), a = $("#imgAfter");
+  b.src = g.imgA; a.src = g.imgD;
+  b.onerror = () => { b.onerror = null; b.src = ph("ANTES · " + g.t, "#b91c1c"); };
+  a.onerror = () => { a.onerror = null; a.src = ph("DESPUÉS · " + g.t, "#15803d"); };
+  $("#baRange").value = 50; $("#ba").style.setProperty("--pos", "50%");
+  $("#modal").showModal();
+}
+$("#baRange").oninput = e => $("#ba").style.setProperty("--pos", e.target.value + "%");
+$("#mClose").onclick = () => $("#modal").close();
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") e.target.close(); });
+["#gClase", "#gSearch"].forEach(s => $(s).addEventListener("input", renderGallery));
+renderGallery();
+
+/* ---------- Lightbox (planos y renders) ---------- */
+function openLB(src, title, cap) {
+  $("#lbImg").src = src; $("#lbTitle").textContent = title; $("#lbCap").textContent = cap || "";
+  $("#lbZoom").value = 1; $("#lbImg").style.transform = "scale(1)"; $("#lightbox").showModal();
+}
+$("#lbZoom").oninput = e => $("#lbImg").style.transform = `scale(${e.target.value})`;
+$("#lbClose").onclick = () => $("#lightbox").close();
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") e.target.close(); });
+
+function dropzone(box, input, onFiles) {
+  box.onclick = () => input.click();
+  input.onchange = () => { onFiles([...input.files]); input.value = ""; };
+  ["dragenter", "dragover"].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => box.addEventListener(ev, e => { e.preventDefault(); box.classList.remove("over"); }));
+  box.addEventListener("drop", e => onFiles([...e.dataTransfer.files]));
+}
+
+/* ---------- PLANOS ---------- */
+let plCat = PLANO_CATS[0]; const plLocal = {};
+$("#plTabs").innerHTML = PLANO_CATS.map(c => `<button class="tab" data-c="${c}">${c}</button>`).join("");
+function renderPlanos() {
+  $$("#plTabs .tab").forEach(t => t.classList.toggle("on", t.dataset.c === plCat));
+  const items = [...PLANOS.filter(p => p.cat === plCat), ...(plLocal[plCat] || [])];
+  $("#plGrid").innerHTML = items.length ? items.map((p, i) => p.pdf
+    ? `<a class="g-item pdf" href="${p.src}" target="_blank" rel="noopener"><div><div class="big-i">📄</div><b>${esc(p.titulo)}</b><br><small class="muted">Abrir PDF</small></div></a>`
+    : `<article class="g-item" data-i="${i}"><img src="${p.src}" alt="${esc(p.titulo)}" /><div class="g-body"><small>${plCat}</small><h4>${esc(p.titulo)}</h4></div></article>`).join("")
+    : [1, 2].map(n => `<div class="ph-card"><div><div class="big-i">📐</div><b>Espacio para plano ${n}</b><small>${plCat}</small></div></div>`).join("");
+  $$("#plGrid .g-item[data-i]").forEach(el => el.onclick = () => { const p = items[el.dataset.i]; openLB(p.src, p.titulo, p.nota); });
+}
+$$("#plTabs .tab").forEach(t => t.onclick = () => { plCat = t.dataset.c; renderPlanos(); });
+dropzone($("#plDrop"), $("#plFile"), files => {
+  (plLocal[plCat] ||= []);
+  files.forEach(f => plLocal[plCat].push({ titulo: f.name, src: URL.createObjectURL(f), pdf: f.type === "application/pdf", nota: "Vista previa local" }));
+  renderPlanos(); toast("Plano cargado como vista previa local.");
+});
+renderPlanos();
+
+/* ---------- VIDEO DEL CASO ---------- */
+function renderVideo(localSrc) {
+  const box = $("#vBox"); let html;
+  const yt = /^[\w-]{6,15}$/.test(VIDEO.youtube || "") ? VIDEO.youtube : "";
+  if (localSrc) html = `<video controls src="${localSrc}"></video>`;
+  else if (yt) html = `<iframe src="https://www.youtube.com/embed/${yt}" title="${esc(VIDEO.titulo)}" allowfullscreen loading="lazy"></iframe>`;
+  else if (VIDEO.src) html = `<video controls preload="metadata" ${VIDEO.poster ? `poster="${VIDEO.poster}"` : ""} src="${VIDEO.src}"></video>`;
+  else html = `<div class="ph"><div class="big-i">🎬</div><b>Espacio para el video del caso</b><p>Agrega el enlace o archivo en data.js</p></div>`;
+  box.innerHTML = html;
+  const v = box.querySelector("video");
+  if (v && !localSrc) v.onerror = () => { box.innerHTML = `<div class="ph"><div class="big-i">⚠️</div><b>No se encontró el video</b><p>${esc(VIDEO.src)}</p></div>`; };
+}
+$("#vTitle").textContent = VIDEO.titulo;
+$("#vDesc").textContent = VIDEO.descripcion || "Aquí irá la descripción breve del caso.";
+const casoKeys = Object.keys(VIDEO.analisis);
+$("#vTabs").innerHTML = casoKeys.map(k => `<button class="tab" data-k="${k}">${k}</button>`).join("");
+function showCaso(k) {
+  $$("#vTabs .tab").forEach(t => t.classList.toggle("on", t.dataset.k === k));
+  $("#vPanel").innerHTML = VIDEO.analisis[k] ? `<div class="filled">${VIDEO.analisis[k]}</div>` : slotBox(k, "Espacio reservado para este contenido.");
+}
+$$("#vTabs .tab").forEach(t => t.onclick = () => showCaso(t.dataset.k));
+showCaso(casoKeys[0]); renderVideo();
+dropzone($("#vDrop"), $("#vFile"), files => { const f = files.find(x => x.type.startsWith("video/")); if (f) renderVideo(URL.createObjectURL(f)); });
+
+/* ---------- RENDERS 3D ---------- */
+const rLoaded = new Set();
+function rUpdate() {
+  const n = rLoaded.size; $("#rCount").textContent = `${n}/10`;
+  $("#rBar").style.width = Math.min(100, n / 10 * 100) + "%";
+}
+RENDERS.forEach(r => {
+  const card = document.createElement("article");
+  card.innerHTML = `<div class="ph-card"><div><div class="big-i">🧊</div><b>Render ${r.id}</b><small>${r.t}</small></div></div>`;
+  $("#renders").appendChild(card);
+  const img = new Image(); img.alt = r.t;
+  img.onload = () => {
+    card.className = "g-item";
+    card.innerHTML = `<span class="ok-tag">Render ${r.id}</span>`;
+    card.appendChild(img);
+    card.insertAdjacentHTML("beforeend", `<div class="g-body"><small>${r.t}</small><h4>${r.d}</h4></div>`);
+    card.onclick = () => openLB(r.src, `Render ${r.id} · ${r.t}`, r.d);
+    rLoaded.add(r.id); rUpdate();
+  };
+  img.src = r.src;
+});
+rUpdate();
+
+/* ---------- Elementos obligatorios ---------- */
+let elState = store.get("st-a8-el", {});
+function renderElems() {
+  $("#elems").innerHTML = ELEMS.map((e, i) => `
+    <label class="el ${elState[i] ? "ok" : ""}"><input type="checkbox" data-i="${i}" ${elState[i] ? "checked" : ""}/>
+    <span>${e[0]}<small>${e[1]}</small></span></label>`).join("");
+  $$("#elems input").forEach(c => c.onchange = () => {
+    elState[c.dataset.i] = c.checked; store.set("st-a8-el", elState);
+    c.closest(".el").classList.toggle("ok", c.checked); elSum();
+  });
+  elSum();
+}
+function elSum() {
+  const d = Object.values(elState).filter(Boolean).length;
+  $("#elBar").style.width = (d / ELEMS.length * 100) + "%"; $("#elTxt").textContent = `${d} de ${ELEMS.length} elementos listos`;
+}
+renderElems();
+$("#senales").innerHTML = SENALES.map(s => `<div class="senal"><i style="background:${s.col}"></i><div><b>${s.n}</b><small>${s.u}</small></div></div>`).join("");
+
+/* ---------- Ficha técnica (se guarda sola) ---------- */
+const ficha = store.get("st-a8-ficha", {});
+$$("#ficha input").forEach(i => {
+  if (ficha[i.dataset.f] != null) i.value = ficha[i.dataset.f];
+  i.oninput = () => { ficha[i.dataset.f] = i.value; store.set("st-a8-ficha", ficha); };
+});
+let mej = store.get("st-a8-mej", [["", "", "", ""], ["", "", "", ""], ["", "", "", ""]]);
+function renderMej() {
+  $("#mejBody").innerHTML = mej.map((r, i) => `<tr>${r.map((c, j) => `<td contenteditable data-i="${i}" data-j="${j}">${esc(c)}</td>`).join("")}<td><button class="del" data-i="${i}" title="Eliminar">✕</button></td></tr>`).join("");
+  $$("#mejBody td[contenteditable]").forEach(td => td.oninput = () => { mej[td.dataset.i][td.dataset.j] = td.textContent; store.set("st-a8-mej", mej); });
+  $$("#mejBody .del").forEach(b => b.onclick = () => { mej.splice(b.dataset.i, 1); store.set("st-a8-mej", mej); renderMej(); });
+}
+$("#mejAdd").onclick = () => { mej.push(["", "", "", ""]); store.set("st-a8-mej", mej); renderMej(); };
+renderMej();
+
+/* ---------- GLOSARIO ---------- */
+function renderGlossary() {
+  const q = $("#gloSearch").value.trim().toLowerCase();
+  const hi = t => q ? t.replace(new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>") : t;
+  const list = GLOSSARY.map((g, i) => ({ n: i + 1, t: g[0], d: g[1] }))
+    .filter(g => !q || (g.t + " " + g.d).toLowerCase().includes(q));
+  $("#gloCount").textContent = `${list.length} de ${GLOSSARY.length} términos`;
+  $("#glossary").innerHTML = list.map(g =>
+    `<div class="term"><h4><span>${g.n}.</span>${hi(esc(g.t))}</h4><p>${hi(esc(g.d))}</p></div>`).join("")
+    || `<p class="muted">No se encontraron términos.</p>`;
+}
+$("#gloSearch").addEventListener("input", renderGlossary);
+renderGlossary();
+
+/* ---------- PUESTO IDEAL ---------- */
+$("#ideal").innerHTML = IDEAL.map(c => `
+  <div class="card ideal-card"><div class="ico">${c.i}</div><h3>${c.t}</h3>
+  <ul>${c.l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+/* ---------- NORMATIVA ---------- */
+function renderNormas() {
+  const q = $("#nSearch").value.trim().toLowerCase();
+  const l = NORMAS.filter(n => !q || Object.values(n).join(" ").toLowerCase().includes(q));
+  $("#nCount").textContent = `${l.length} de ${NORMAS.length} normas`;
+  $("#normas").innerHTML = l.map(n => `
+    <details class="norma"><summary>${n.n}<small>${n.t}</small></summary>
+    <div class="nb"><p>${n.r}</p><div class="app"><b>En SoftTech:</b> ${n.a}</div></div></details>`).join("") || `<p class="muted">Sin resultados.</p>`;
+}
+$("#nSearch").addEventListener("input", renderNormas);
+renderNormas();
+
+/* ---------- LISTA QA ---------- */
+const QA_KEY = "st-qa-v1";
+let qaState = store.get(QA_KEY, {});
+function renderQA() {
+  $("#qaList").innerHTML = QA.map((g, gi) => `
+    <div class="qa-group"><h3>${g.g}</h3>
+    ${g.i.map((t, ii) => { const k = gi + "-" + ii; return `
+      <label class="qa-item ${qaState[k] ? "ok" : ""}">
+        <input type="checkbox" data-k="${k}" ${qaState[k] ? "checked" : ""}/> <span>${t}</span>
+      </label>`; }).join("")}
+    </div>`).join("");
+  $$("#qaList input").forEach(i => i.onchange = () => {
+    qaState[i.dataset.k] = i.checked; store.set(QA_KEY, qaState);
+    i.closest(".qa-item").classList.toggle("ok", i.checked); qaSummary();
+  });
+  qaSummary();
+}
+function qaSummary() {
+  const total = QA.reduce((a, g) => a + g.i.length, 0), done = Object.values(qaState).filter(Boolean).length;
+  const p = Math.round(done / total * 100);
+  $("#qaPct").textContent = p + "%"; $("#qaBar").style.width = p + "%";
+  $("#qaState").textContent = `${done}/${total} · ` + (p === 100 ? "Cumple ✅" : p >= 70 ? "Aceptable, hay mejoras pendientes" : p > 0 ? "Requiere acciones correctivas" : "Sin iniciar");
+}
+$("#qaReset").onclick = () => { if (confirm("¿Reiniciar la lista de chequeo?")) { qaState = {}; localStorage.removeItem(QA_KEY); renderQA(); } };
+$("#qaPrint").onclick = () => window.print();
+renderQA();
+
+/* ---------- Experiencia: progreso, scroll-spy, volver arriba, animaciones ---------- */
+const toTop = $("#toTop");
+addEventListener("scroll", () => {
+  const h = document.documentElement;
+  $("#prog").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+  toTop.classList.toggle("show", h.scrollTop > 600);
+}, { passive: true });
+toTop.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) $$("#links a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+$$("main section[id]").forEach(s => spy.observe(s));
+
+/* Animaciones de entrada (con salvaguarda: si algo falla, todo se muestra igual) */
+const rv = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); }
+}), { threshold: .05 });
+$$(".sec h2, .sec .sub, .card, .stat, .term, .cargo, details.norma, #gallery .g-item").forEach(el => { el.classList.add("reveal"); rv.observe(el); });
+setTimeout(() => $$(".reveal").forEach(el => el.classList.add("in")), 2500);
